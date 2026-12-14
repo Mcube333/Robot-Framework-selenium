@@ -1,18 +1,17 @@
 *** Settings ***
-Library    SeleniumLibrary
-
-*** Variables ***
-${URL}         https://the-internet.herokuapp.com/login
-${BROWSER}     headlesschrome
-${USERNAME}    tomsmith
-${PASSWORD}    SuperSecretPassword!
+Resource         ../resources/login.resource
+Test Setup       Open Login Page
+Test Teardown    Close Browser
 
 *** Test Cases ***
 Valid Login Should Succeed
-    [Documentation]    Verify login works on demo site.
-    Open Browser    ${URL}    ${BROWSER}
-    Input Text      id=username    ${USERNAME}
-    Input Text      id=password    ${PASSWORD}
-    Click Button    css=button[type="submit"]
-    Page Should Contain    You logged into a secure area!
-    [Teardown]    Close Browser
+    [Documentation]    Verify valid credentials reach the secure area.
+    [Tags]    web    smoke
+    Submit Credentials    tomsmith    SuperSecretPassword!
+    Should See Secure Area
+
+Invalid Login Should Show Error
+    [Documentation]    Verify invalid credentials show an error message.
+    [Tags]    web    negative
+    Submit Credentials    wronguser    wrongpass
+    Should See Invalid Login Error
